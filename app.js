@@ -4,7 +4,7 @@
   'use strict';
 
   const TIENDA = { nombre: 'Tienda Doña Rosa', ciudad: 'Bogotá', inicial: 'R', prefijo: 'DR' };
-  const CLAVE = 'koru-inventario-demo-v3';
+  const CLAVE = 'koru-inventario-demo-v4';
   const METODOS = ['Efectivo', 'Nequi', 'Daviplata', 'Transferencia', 'Tarjeta', 'Fiado'];
   const CATS = ['Granos', 'Lácteos y huevos', 'Bebidas', 'Panadería', 'Fruver', 'Mecato', 'Aseo', 'Cafetería'];
   const COLORES = { 'Granos': ['#fdf0dc', '#9a5b0b'], 'Lácteos y huevos': ['#e6f1ff', '#1f4fa8'], 'Bebidas': ['#e2f6f8', '#0d6c78'], 'Panadería': ['#fbe9de', '#a2471a'], 'Fruver': ['#e5f5e8', '#21733a'], 'Mecato': ['#f6e8fb', '#7a3896'], 'Aseo': ['#e9edfb', '#3b4bb0'], 'Cafetería': ['#f1e7df', '#6b4226'] };
@@ -46,6 +46,12 @@
     escanear: '<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/>',
     foto: '<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/>',
     candado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+    comprobantes: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    configuracion: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+    imprimir: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
+    correo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    whatsapp: '<path d="M4 20l1.3-3.9A8 8 0 1112 20a8 8 0 01-4.1-1.1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1a4 4 0 01-2-2l1-1-1-2z"/>',
+    listo: '<path d="M5 12l5 5 9-10"/>',
   };
   const ic = (n) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ''}</svg>`;
 
@@ -138,7 +144,9 @@
         const x = r();
         let metodo = x < 0.55 ? 'Efectivo' : x < 0.75 ? 'Nequi' : x < 0.85 ? 'Daviplata' : x < 0.92 ? 'Tarjeta' : x < 0.96 ? 'Transferencia' : 'Fiado';
         if (metodo === 'Fiado' && d > 30) metodo = 'Efectivo';
-        const venta = { id: uid(), fecha: h.toISOString(), items, total, metodo, usuario: r() < 0.6 ? 'Rosa' : 'Camila' };
+        const ru = r();
+        const venta = { id: uid(), fecha: h.toISOString(), items, total, metodo, usuario: ru < 0.5 ? 'Rosa' : ru < 0.78 ? 'Camila' : 'Sofía' };
+        if (metodo === 'Efectivo') { const billetes = [2000, 5000, 10000, 20000, 50000, 100000]; venta.recibido = r() < 0.4 ? total : (billetes.find((b) => b >= total) || Math.ceil(total / 1000) * 1000); }
         if (metodo === 'Fiado') {
           const c = clientes[Math.floor(r() * clientes.length)]; venta.cliente = c.id;
           fiados.push({ id: uid(), cid: c.id, fecha: venta.fecha, tipo: 'cargo', monto: total, nota: 'Venta fiada' });
@@ -147,7 +155,7 @@
       }
       // Caja del día: abre con base de $50.000
       const abre = new Date(dia); abre.setHours(6, 50, 0, 0);
-      const caja = { dia: iso, abierta: abre.toISOString(), base: 50000, abrio: r() < 0.7 ? 'Rosa' : 'Camila' };
+      const caja = { dia: iso, abierta: abre.toISOString(), base: 50000, abrio: r() < 0.6 ? 'Rosa' : r() < 0.5 ? 'Camila' : 'Sofía' };
       if (d > 0) {
         const efectivo = delDia.filter((v) => v.metodo === 'Efectivo').reduce((a, v) => a + v.total, 0);
         const cierra = new Date(dia); cierra.setHours(21, 5, 0, 0);
@@ -170,7 +178,17 @@
     movimientos.push({ id: uid(), fecha: aj.toISOString(), tipo: 'ajuste', pid: 'p7', nombre: 'Huevo AA (unidad)', cant: -3, nota: 'Se partieron', usuario: 'Rosa' });
     const ei = new Date(ahora); ei.setDate(ei.getDate() - 5); ei.setHours(9, 0);
     movimientos.push({ id: uid(), fecha: ei.toISOString(), tipo: 'entrada', insumo: true, pid: 'i1', nombre: 'Vaso desechable 7 oz', cant: 100, nota: 'Paquete de 100', usuario: 'Rosa' });
-    return { productos, insumos, clientes, ventas, fiados, movimientos, cajas };
+    // Número de comprobante consecutivo, en orden de fecha
+    ventas.sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach((v, i) => { v.num = i + 1; });
+    // Algunas ventas a nombre de un cliente (pidieron comprobante con sus datos)
+    const conDatos = [['Ferretería El Tornillo', '900.456.789-1', 'compras@eltornillo.co', '315 555 0144'], ['Carolina Méndez', '1.020.456.789', 'caro.mendez@correo.com', '316 555 0155'], ['Jardín Infantil Pasitos', '901.234.567-8', 'pasitos.jardin@correo.com', '317 555 0166']];
+    ventas.forEach((v, i) => { if (!v.cliente && v.total > 12000 && i % 23 === 0) { const c = conDatos[i % conDatos.length]; v.comprador = { nombre: c[0], doc: c[1], correo: c[2], tel: c[3] }; } });
+    const config = {
+      negocio: { nombre: TIENDA.nombre, nit: '52.345.678-9', direccion: 'Calle 63 # 24-15, Bogotá', tel: '310 555 0199', correo: 'tiendadonarosa@correo.com', pie: '¡Gracias por su compra! Vuelva pronto' },
+      impresora: { formato: '80', preguntar: true },
+      usuarios: [{ nombre: 'Rosa', rol: 'dueno' }, { nombre: 'Camila', rol: 'empleado' }, { nombre: 'Sofía', rol: 'empleado' }],
+    };
+    return { productos, insumos, clientes, ventas, fiados, movimientos, cajas, config };
   }
 
   let db = cargar();
@@ -184,6 +202,26 @@
   const prod = (id) => db.productos.find((p) => p.id === id);
   const insumo = (id) => db.insumos.find((i) => i.id === id);
   const cliente = (id) => db.clientes.find((c) => c.id === id);
+  const numComp = (n) => 'N.º ' + String(n || 0).padStart(6, '0');
+  const ventaPorId = (id) => db.ventas.find((v) => v.id === id);
+  /* Si una venta fiada ya se pagó: los abonos de cada cliente van pagando sus fiados del más viejo al más nuevo */
+  function estadoFiados() {
+    if (cache && cache.fiados) return cache.fiados;
+    const out = {}; const porCli = {};
+    db.ventas.filter((v) => v.metodo === 'Fiado' && v.cliente).sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach((v) => (porCli[v.cliente] = porCli[v.cliente] || []).push(v));
+    Object.keys(porCli).forEach((cid) => {
+      let abonado = db.fiados.filter((f) => f.cid === cid && f.tipo === 'abono').reduce((a, f) => a + f.monto, 0);
+      porCli[cid].forEach((v) => { const pago = Math.min(abonado, v.total); abonado -= pago; out[v.id] = { pagada: pago >= v.total, debe: v.total - pago }; });
+    });
+    indice().fiados = out;
+    return out;
+  }
+  function etqComp(v) {
+    if (v.metodo !== 'Fiado') return '<span class="etq etq--ok">Pagado</span>';
+    const e = estadoFiados()[v.id];
+    return e && e.pagada ? '<span class="etq etq--ok">Fiado · pagado</span>' : '<span class="etq etq--bajo">Fiado · pendiente</span>';
+  }
+  const nombreComprador = (v) => (v.comprador && v.comprador.nombre) || (v.cliente && (cliente(v.cliente) || {}).nombre) || '';
   const estado = (p) => p.stock <= 0 ? 'agotado' : p.stock <= p.min ? 'bajo' : 'ok';
   const etqEstado = (p) => ({ agotado: '<span class="etq etq--agotado">Agotado</span>', bajo: '<span class="etq etq--bajo">Por acabarse</span>', ok: '<span class="etq etq--ok">Bien</span>' }[estado(p)]);
   const saldo = (cid) => db.fiados.filter((f) => f.cid === cid).reduce((a, f) => a + (f.tipo === 'cargo' ? f.monto : -f.monto), 0);
@@ -248,6 +286,7 @@
   let venta = { metodo: 'Efectivo', recibido: '', cliente: '' };
   const hoyD = new Date();
   let cajaVista = { pestana: 'hoy', mes: `${hoyD.getFullYear()}-${String(hoyD.getMonth() + 1).padStart(2, '0')}`, anio: String(hoyD.getFullYear()) };
+  let compVista = { per: 'hoy', texto: '', estado: 'todos', limite: 40 };
   let fotoNueva = null; // foto del formulario de producto (null = sin cambios, '' = quitar)
 
   /* ---------- Render principal ---------- */
@@ -256,22 +295,22 @@
   function render() {
     if (!sesion) { app.innerHTML = vistaIngreso(); return; }
     const [r] = ruta();
-    const vistas = { inicio: vistaInicio, vender: vistaVender, productos: vistaProductos, fiado: vistaFiado, caja: vistaCaja, reportes: vistaReportes, movimientos: vistaMovimientos, mas: vistaMas };
+    const vistas = { inicio: vistaInicio, vender: vistaVender, productos: vistaProductos, fiado: vistaFiado, caja: vistaCaja, comprobantes: vistaComprobantes, reportes: vistaReportes, movimientos: vistaMovimientos, configuracion: vistaConfiguracion, mas: vistaMas };
     let v = vistas[r] || vistaInicio;
-    if (r === 'reportes' && !esDueno()) v = vistaInicio;
+    if ((r === 'reportes' || r === 'configuracion') && !esDueno()) v = vistaInicio;
     app.innerHTML = aviso() + `<div class="marco">${lateral(r)}<div class="cuerpo">${barra()}<main class="contenido">${v()}</main><p class="firma">Hecho por Koru Studio</p></div></div>${nav(r)}`;
-    ['buscar-venta', 'buscar-prod'].forEach((id) => { const b = document.getElementById(id); if (b && b.value && b.dataset.foco === '1') { b.focus(); b.setSelectionRange(b.value.length, b.value.length); } });
+    ['buscar-venta', 'buscar-prod', 'buscar-comp'].forEach((id) => { const b = document.getElementById(id); if (b && b.value && b.dataset.foco === '1') { b.focus(); b.setSelectionRange(b.value.length, b.value.length); } });
   }
   const aviso = () => `<div class="demo">Versión de muestra · Los datos son inventados <button data-a="reiniciar">Reiniciar</button></div>`;
-  const ENLACES = [['inicio', 'Inicio'], ['vender', 'Vender'], ['productos', 'Productos'], ['fiado', 'Fiado'], ['caja', 'Caja'], ['reportes', 'Reportes'], ['movimientos', 'Movimientos']];
+  const ENLACES = [['inicio', 'Inicio'], ['vender', 'Vender'], ['productos', 'Productos'], ['fiado', 'Fiado'], ['caja', 'Caja'], ['comprobantes', 'Comprobantes'], ['reportes', 'Reportes'], ['movimientos', 'Movimientos'], ['configuracion', 'Configuración']];
   function lateral(r) {
-    const items = ENLACES.filter(([k]) => k !== 'reportes' || esDueno()).map(([k, t]) => `<a href="#${k}" class="${r === k ? 'activo' : ''}">${ic(k)} ${t}</a>`).join('');
+    const items = ENLACES.filter(([k]) => !['reportes', 'configuracion'].includes(k) || esDueno()).map(([k, t]) => `<a href="#${k}" class="${r === k ? 'activo' : ''}">${ic(k)} ${t}</a>`).join('');
     return `<aside class="lateral"><div class="lateral__tienda"><span class="barra__logo">${TIENDA.inicial}</span><span class="barra__nombre">${TIENDA.nombre}<small>${TIENDA.ciudad}</small></span></div>${items}<a href="#" data-a="salir">${ic('salir')} Cambiar usuario</a><p class="lateral__pie">Hecho por Koru Studio</p></aside>`;
   }
   const barra = () => `<header class="barra"><div class="barra__tienda"><span class="barra__logo">${TIENDA.inicial}</span><span class="barra__nombre">${TIENDA.nombre}<small>${TIENDA.ciudad}</small></span></div><span class="chip-rol">${esc(sesion.nombre)} · ${esDueno() ? 'Dueña' : 'Empleada'}</span></header>`;
   function nav(r) {
     const k = ['inicio', 'vender', 'productos', 'fiado', 'mas'], t = ['Inicio', 'Vender', 'Productos', 'Fiado', 'Más'];
-    const act = ['caja', 'reportes', 'movimientos'].includes(r) ? 'mas' : r;
+    const act = ['caja', 'comprobantes', 'reportes', 'movimientos', 'configuracion'].includes(r) ? 'mas' : r;
     return `<nav class="nav" aria-label="Menú">${k.map((x, i) => `<a href="#${x}" class="${act === x ? 'activo' : ''}">${ic(x)}${t[i]}</a>`).join('')}</nav>`;
   }
 
@@ -282,8 +321,9 @@
       <h1>${TIENDA.nombre}</h1>
       <p>Inventario y ventas. Escoge cómo quieres entrar a la muestra:</p>
       <div class="ingreso__roles">
-        <button class="rol" data-a="entrar" data-rol="dueno"><span class="rol__ic">${ic('dueno')}</span><span><strong>Rosa · Dueña</strong><span>Ve todo: costos, ganancias y reportes</span></span></button>
-        <button class="rol rol--emp" data-a="entrar" data-rol="empleado"><span class="rol__ic">${ic('empleado')}</span><span><strong>Camila · Empleada</strong><span>Abre la caja, vende, registra entradas y fiado</span></span></button>
+        ${db.config.usuarios.map((u) => u.rol === 'dueno'
+          ? `<button class="rol" data-a="entrar" data-rol="dueno" data-nombre="${esc(u.nombre)}"><span class="rol__ic">${ic('dueno')}</span><span><strong>${esc(u.nombre)} · Dueña</strong><span>Ve todo: costos, ganancias, reportes y configuración</span></span></button>`
+          : `<button class="rol rol--emp" data-a="entrar" data-rol="empleado" data-nombre="${esc(u.nombre)}"><span class="rol__ic">${ic('empleado')}</span><span><strong>${esc(u.nombre)} · Empleada</strong><span>Abre la caja, vende, imprime comprobantes y registra fiado</span></span></button>`).join('')}
       </div>
       <p class="ingreso__firma">Versión de muestra hecha por Koru Studio</p>
     </div></div>`;
@@ -317,7 +357,7 @@
   function filaVenta(v) {
     const n = v.items.reduce((a, x) => a + x.cant, 0);
     const c = v.cliente ? ' · ' + esc((cliente(v.cliente) || {}).nombre || '') : '';
-    return `<li><button class="fila" data-a="ver-venta" data-id="${v.id}"><span class="avatar">${n}</span><div class="fila__info"><strong>${esc(v.items.map((x) => x.nombre).join(', '))}</strong><small>${fechaCorta(v.fecha)} · ${esc(v.metodo)}${c}</small></div><div class="fila__valor">${plata(v.total)}</div></button></li>`;
+    return `<li><button class="fila" data-a="ver-venta" data-id="${v.id}"><span class="avatar">${n}</span><div class="fila__info"><strong>${esc(v.items.map((x) => x.nombre).join(', '))}</strong><small>${numComp(v.num)} · ${fechaCorta(v.fecha)} · ${esc(v.metodo)}${c}</small></div><div class="fila__valor">${plata(v.total)}</div></button></li>`;
   }
 
   /* ---------- Vender ---------- */
@@ -369,7 +409,9 @@
     if (venta.metodo === 'Fiado' && !venta.cliente) return toast('Escoge a quién se le fía', true);
     const total = totalCarrito();
     if (venta.metodo === 'Efectivo' && venta.recibido && num(venta.recibido) < total) return toast('El pago es menor que el total', true);
-    const v = { id: uid(), fecha: new Date().toISOString(), items: carrito.map((x) => { const p = prod(x.pid); return { pid: p.id, nombre: p.nombre, cant: x.cant, precio: p.precio, costo: p.costo }; }), total, metodo: venta.metodo, usuario: sesion.nombre };
+    const ultimo = db.ventas.reduce((a, x) => Math.max(a, x.num || 0), 0);
+    const v = { id: uid(), num: ultimo + 1, fecha: new Date().toISOString(), items: carrito.map((x) => { const p = prod(x.pid); return { pid: p.id, nombre: p.nombre, cant: x.cant, precio: p.precio, costo: p.costo }; }), total, metodo: venta.metodo, usuario: sesion.nombre };
+    if (venta.metodo === 'Efectivo') v.recibido = num(venta.recibido) || total;
     if (venta.metodo === 'Fiado') { v.cliente = venta.cliente; db.fiados.push({ id: uid(), cid: venta.cliente, fecha: v.fecha, tipo: 'cargo', monto: total, nota: 'Venta fiada' }); }
     const gastados = {};
     v.items.forEach((x) => {
@@ -381,7 +423,8 @@
     db.ventas.push(v); guardar();
     const cambio = venta.metodo === 'Efectivo' && num(venta.recibido) > total ? ' · Cambio ' + plata(num(venta.recibido) - total) : '';
     carrito = []; venta = { metodo: 'Efectivo', recibido: '', cliente: '' };
-    cerrarModal(); render(); toast('Venta guardada · ' + plata(total) + cambio);
+    cerrarModal(); render();
+    if (db.config.impresora.preguntar) modalVentaLista(v); else toast('Venta guardada · ' + plata(total) + cambio);
   }
   function refrescarModalVenta() { const m = $('#modal-venta'); if (m) { if (!carrito.length) return cerrarModal(); m.innerHTML = detalleCarrito(true); } }
 
@@ -649,10 +692,194 @@
   function vistaMas() {
     return `<div class="titulo"><div><h1>Más</h1></div></div><div class="menu-mas">
       <a href="#caja"><span class="avatar">${ic('caja')}</span><span>Caja<small>Abrir y cerrar caja${esDueno() ? ', resumen por mes y por año' : ''}</small></span></a>
+      <a href="#comprobantes"><span class="avatar">${ic('comprobantes')}</span><span>Comprobantes<small>Imprimir o enviar el comprobante de cada venta</small></span></a>
       ${esDueno() ? `<a href="#reportes"><span class="avatar">${ic('reportes')}</span><span>Reportes<small>Ventas, ganancia y lo que más se vende</small></span></a>` : ''}
       <a href="#movimientos"><span class="avatar">${ic('movimientos')}</span><span>Movimientos<small>Entradas, ajustes, gastos y ventas</small></span></a>
-      <button data-a="salir"><span class="avatar">${ic('salir')}</span><span>Cambiar usuario<small>Entrar como ${esDueno() ? 'empleada' : 'dueña'}</small></span></button>
+      ${esDueno() ? `<a href="#configuracion"><span class="avatar">${ic('configuracion')}</span><span>Configuración<small>Datos del negocio, impresora y usuarios</small></span></a>` : ''}
+      <button data-a="salir"><span class="avatar">${ic('salir')}</span><span>Cambiar usuario<small>Entrar con otro de los 3 usuarios</small></span></button>
       <button data-a="reiniciar"><span class="avatar">${ic('reiniciar')}</span><span>Reiniciar la muestra<small>Vuelve a los datos inventados del inicio</small></span></button>
+    </div>`;
+  }
+
+  /* ---------- Comprobantes ---------- */
+  const FORMATOS = { '58': 'Tirilla 58 mm', '80': 'Tirilla 80 mm', carta: 'Hoja carta' };
+  /* El comprobante como se imprime. formato: '58', '80' o 'carta' */
+  function ticket(v, formato) {
+    const N = db.config.negocio; const f = formato || db.config.impresora.formato;
+    const cli = v.cliente ? cliente(v.cliente) : null;
+    const comp = v.comprador || (cli ? { nombre: cli.nombre, tel: cli.tel } : null);
+    const est = v.metodo === 'Fiado' ? estadoFiados()[v.id] : null;
+    const d = new Date(v.fecha);
+    const fecha = d.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + hora(v.fecha);
+    const items = f === 'carta'
+      ? `<table class="tk__tabla"><thead><tr><th>Cant.</th><th>Producto</th><th>Precio</th><th>Total</th></tr></thead><tbody>${v.items.map((x) => `<tr><td>${x.cant}</td><td>${esc(x.nombre)}</td><td>${plata(x.precio)}</td><td>${plata(x.cant * x.precio)}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="tk__items">${v.items.map((x) => `<div class="tk__item"><span>${x.cant} x ${esc(x.nombre)}</span><span>${plata(x.cant * x.precio)}</span></div>${x.cant > 1 ? `<div class="tk__sub">${plata(x.precio)} c/u</div>` : ''}`).join('')}</div>`;
+    const n = v.items.reduce((a, x) => a + x.cant, 0);
+    return `<div class="tk tk--${f}">
+      <div class="tk__cab"><strong class="tk__negocio">${esc(N.nombre)}</strong>${N.nit ? `<span>NIT ${esc(N.nit)}</span>` : ''}${N.direccion ? `<span>${esc(N.direccion)}</span>` : ''}${N.tel ? `<span>Tel. ${esc(N.tel)}</span>` : ''}</div>
+      <div class="tk__linea"></div>
+      <div class="tk__titulo">COMPROBANTE DE VENTA<br><strong>${numComp(v.num)}</strong></div>
+      <div class="tk__datos"><div><span>Fecha</span><span>${fecha}</span></div><div><span>Atendió</span><span>${esc(v.usuario)}</span></div>${comp && comp.nombre ? `<div><span>Cliente</span><span>${esc(comp.nombre)}</span></div>` : ''}${comp && comp.doc ? `<div><span>C.C. / NIT</span><span>${esc(comp.doc)}</span></div>` : ''}</div>
+      <div class="tk__linea"></div>
+      ${items}
+      <div class="tk__linea"></div>
+      <div class="tk__total"><span>TOTAL</span><span>${plata(v.total)}</span></div>
+      <div class="tk__datos"><div><span>Productos</span><span>${n}</span></div><div><span>Pagó con</span><span>${esc(v.metodo)}</span></div>${v.metodo === 'Efectivo' && v.recibido ? `<div><span>Recibido</span><span>${plata(v.recibido)}</span></div><div><span>Cambio</span><span>${plata(Math.max(0, v.recibido - v.total))}</span></div>` : ''}${est ? `<div><span>Estado</span><span>${est.pagada ? 'Pagado' : 'Debe ' + plata(est.debe)}</span></div>` : ''}</div>
+      <div class="tk__linea"></div>
+      ${N.pie ? `<p class="tk__pie">${esc(N.pie)}</p>` : ''}
+      <p class="tk__legal">Comprobante interno de venta. No es factura electrónica.</p>
+      <p class="tk__koru">Sistema hecho por Koru Studio</p>
+    </div>`;
+  }
+  function imprimir(v, formato) {
+    const f = formato || db.config.impresora.formato;
+    const caja = $('#impresion');
+    caja.innerHTML = ticket(v, f);
+    caja.className = 'impresion impresion--' + f;
+    let st = document.getElementById('estilo-pagina');
+    if (!st) { st = document.createElement('style'); st.id = 'estilo-pagina'; document.head.appendChild(st); }
+    st.textContent = f === 'carta' ? '@page { size: letter; margin: 14mm; }' : `@page { size: ${f}mm auto; margin: 0; }`;
+    document.body.classList.add('imprimiendo');
+    const fin = () => { document.body.classList.remove('imprimiendo'); caja.innerHTML = ''; window.removeEventListener('afterprint', fin); };
+    window.addEventListener('afterprint', fin);
+    setTimeout(() => { try { window.print(); } catch (e) {} setTimeout(fin, 500); }, 60);
+  }
+  function textoWhatsApp(v) {
+    const N = db.config.negocio;
+    const lineas = v.items.map((x) => `${x.cant} x ${x.nombre}: ${plata(x.cant * x.precio)}`);
+    const est = v.metodo === 'Fiado' ? estadoFiados()[v.id] : null;
+    return [`*${N.nombre}*`, `Comprobante de venta ${numComp(v.num)}`, fechaCorta(v.fecha), '', ...lineas, '', `*Total: ${plata(v.total)}*`, `Pagó con: ${v.metodo}${est ? (est.pagada ? ' (pagado)' : ' · debe ' + plata(est.debe)) : ''}`, '', N.pie || ''].join('\n').trim();
+  }
+  function enviarWhatsApp(v) {
+    const tel = ((v.comprador && v.comprador.tel) || (v.cliente && (cliente(v.cliente) || {}).tel) || '').replace(/\D/g, '');
+    const url = `https://wa.me/${tel ? (tel.length === 10 ? '57' + tel : tel) : ''}?text=${encodeURIComponent(textoWhatsApp(v))}`;
+    window.open(url, '_blank', 'noopener');
+  }
+  function botonesComp(v) {
+    return `<div class="comp-botones">
+      <button class="boton" data-a="comp-imprimir" data-id="${v.id}">${ic('imprimir')} Imprimir</button>
+      <button class="boton boton--claro" data-a="comp-correo" data-id="${v.id}">${ic('correo')} Correo</button>
+      <button class="boton boton--claro" data-a="comp-whatsapp" data-id="${v.id}">${ic('whatsapp')} WhatsApp</button>
+    </div>`;
+  }
+  function modalVentaLista(v) {
+    const cambio = v.metodo === 'Efectivo' && v.recibido > v.total ? v.recibido - v.total : 0;
+    abrirModal('Venta guardada', `<div class="venta-lista">
+      <div class="venta-lista__ic">${ic('listo')}</div>
+      <p class="venta-lista__total">${plata(v.total)}</p>
+      <p class="venta-lista__info">${numComp(v.num)} · ${esc(v.metodo)}${cambio ? ` · <strong>Cambio ${plata(cambio)}</strong>` : ''}</p>
+      <p class="venta-lista__preg">¿Quieres imprimir o enviar el comprobante?</p>
+      ${botonesComp(v)}
+      <button class="boton boton--naranja boton--bloque" data-a="cerrar-modal" style="margin-top:10px">No, seguir vendiendo</button>
+    </div>`);
+  }
+  function modalComprobante(id) {
+    const v = ventaPorId(id); if (!v) return;
+    const envios = v.envios || [];
+    abrirModal('Comprobante', `
+      <div class="comp-cab"><div><strong>${numComp(v.num)}</strong><small>${fechaCorta(v.fecha)} · registró ${esc(v.usuario)}</small></div>${etqComp(v)}</div>
+      <div class="comp-vista">${ticket(v, '80')}</div>
+      ${botonesComp(v)}
+      ${envios.length ? `<p class="comp-envios">${ic('correo')} Enviado a ${envios.map((e) => `${esc(e.correo)} (${fechaCorta(e.fecha)})`).join(', ')}</p>` : ''}
+      <div class="comp-extra">
+        <button class="enlace" data-a="comp-cliente" data-id="${v.id}">${v.comprador && v.comprador.nombre ? 'Cambiar datos del cliente' : '+ Poner a nombre de un cliente'}</button>
+        ${esDueno() ? `<span>Ganancia: <strong style="color:var(--verde)">${plata(ganancia(v))}</strong></span>` : ''}
+      </div>`);
+  }
+  function camposComprador(c, conCorreo) {
+    c = c || {};
+    return `<div class="campo"><label for="cp-nombre">Nombre o razón social${conCorreo ? ' (opcional)' : ''}</label><input id="cp-nombre" value="${esc(c.nombre || '')}" placeholder="Ej: Carolina Méndez" ${conCorreo ? '' : 'required'}></div>
+      <div class="campos-2"><div class="campo"><label for="cp-doc">Cédula o NIT (opcional)</label><input id="cp-doc" value="${esc(c.doc || '')}" inputmode="numeric"></div>
+      <div class="campo"><label for="cp-tel">Celular (opcional)</label><input id="cp-tel" value="${esc(c.tel || '')}" inputmode="tel"></div></div>`;
+  }
+  function modalDatosCliente(id) {
+    const v = ventaPorId(id); if (!v) return;
+    const base = v.comprador || (v.cliente ? { nombre: (cliente(v.cliente) || {}).nombre, tel: (cliente(v.cliente) || {}).tel } : {});
+    abrirModal('Datos del cliente', `<form id="form-comprador" data-id="${id}"><p class="nota-suave" style="margin:0 0 12px">Para cuando el cliente pide el comprobante a su nombre.</p>
+      ${camposComprador(base)}
+      <div class="campo"><label for="cp-correo">Correo (opcional)</label><input id="cp-correo" type="email" value="${esc(base.correo || '')}"></div>
+      <div class="acciones acciones--2"><button type="button" class="boton boton--borde" data-a="ver-venta" data-id="${id}">Volver</button><button class="boton boton--naranja" type="submit">Guardar</button></div></form>`);
+  }
+  function modalCorreo(id) {
+    const v = ventaPorId(id); if (!v) return;
+    const c = v.comprador || {};
+    abrirModal('Enviar por correo', `<form id="form-correo" data-id="${id}">
+      <div class="campo"><label for="cp-correo">Correo del cliente</label><input id="cp-correo" type="email" required value="${esc(c.correo || '')}" placeholder="cliente@correo.com"></div>
+      <details class="comp-mas" ${c.nombre ? 'open' : ''}><summary>Poner el comprobante a su nombre (opcional)</summary>${camposComprador(c, true)}</details>
+      <div class="acciones acciones--2"><button type="button" class="boton boton--borde" data-a="ver-venta" data-id="${id}">Volver</button><button class="boton boton--naranja" type="submit">${ic('correo')} Enviar</button></div></form>`);
+  }
+  function modalCorreoEnviado(v, correo) {
+    const N = db.config.negocio;
+    abrirModal('Correo enviado', `<p class="nota-suave" style="margin:0 0 12px">Así le llega al cliente. <strong>En la muestra el correo no sale de verdad</strong>; en el sistema real sí se envía.</p>
+      <div class="correo-vista">
+        <div class="correo-vista__cab"><div><span>De</span><strong>${esc(N.nombre)}</strong></div><div><span>Para</span>${esc(correo)}</div><div><span>Asunto</span>Tu comprobante de compra ${numComp(v.num)}</div></div>
+        <div class="correo-vista__cuerpo"><p>Hola${v.comprador && v.comprador.nombre ? ' ' + esc(v.comprador.nombre.split(' ')[0]) : ''}, gracias por tu compra en <strong>${esc(N.nombre)}</strong>. Aquí está tu comprobante:</p>${ticket(v, '80')}</div>
+      </div>
+      <div class="acciones"><button class="boton boton--naranja boton--bloque" data-a="ver-venta" data-id="${v.id}">Listo</button></div>`);
+  }
+  function rangoComp() {
+    const h = new Date(); const fin = fechaISO(h);
+    if (compVista.per === 'hoy') return [fin, fin];
+    if (compVista.per === 'mes') return [fin.slice(0, 8) + '01', fin];
+    return [fin.slice(0, 5) + '01-01', fin];
+  }
+  function vistaComprobantes() {
+    const [ini, fin] = rangoComp();
+    const t = compVista.texto.trim().toLowerCase();
+    const est = estadoFiados();
+    let lista = ventasEntre(ini, fin);
+    if (compVista.estado === 'pendientes') lista = lista.filter((v) => v.metodo === 'Fiado' && est[v.id] && !est[v.id].pagada);
+    if (t) { const tn = t.replace(/\D/g, ''); lista = lista.filter((v) => (tn && String(v.num).includes(String(Number(tn)))) || nombreComprador(v).toLowerCase().includes(t) || v.items.some((x) => x.nombre.toLowerCase().includes(t))); }
+    lista.sort((a, b) => b.fecha.localeCompare(a.fecha));
+    const total = lista.reduce((a, v) => a + v.total, 0);
+    const pend = ventasEntre(ini, fin).filter((v) => v.metodo === 'Fiado' && est[v.id] && !est[v.id].pagada);
+    const P = [['hoy', 'Hoy'], ['mes', 'Este mes'], ['anio', 'Este año']];
+    return `<div class="titulo"><div><h1>Comprobantes</h1><p>Cada venta queda con su comprobante para imprimir o enviar</p></div>${esDueno() ? `<a class="boton boton--borde boton--chico" href="#configuracion">${ic('imprimir')} Impresora: ${FORMATOS[db.config.impresora.formato]}</a>` : ''}</div>
+      <div class="chips periodos">${P.map(([k, n]) => `<button class="chip ${compVista.per === k ? 'activo' : ''}" data-a="comp-per" data-p="${k}">${n}</button>`).join('')}<button class="chip ${compVista.estado === 'pendientes' ? 'activo' : ''}" data-a="comp-pend">Fiados pendientes</button></div>
+      <div class="buscador-fila"><label class="buscador">${ic('buscar')}<input id="buscar-comp" type="search" placeholder="Buscar por número, cliente o producto" value="${esc(compVista.texto)}" aria-label="Buscar comprobante"></label></div>
+      <div class="tarjetas tarjetas--3">
+        <div class="dato dato--azul"><span>Comprobantes</span><strong>${lista.length.toLocaleString('es-CO')}</strong><small>${P.find((x) => x[0] === compVista.per)[1].toLowerCase()}</small></div>
+        <div class="dato"><span>Total</span><strong>${plata(total)}</strong></div>
+        <div class="dato"><span>Fiados pendientes</span><strong>${pend.length}</strong><small>${plata(pend.reduce((a, v) => a + est[v.id].debe, 0))} por cobrar</small></div>
+      </div>
+      <section class="caja"><ul class="lista">${lista.slice(0, compVista.limite).map((v) => { const nm = nombreComprador(v); return `<li><button class="fila" data-a="ver-venta" data-id="${v.id}"><span class="avatar avatar--comp">${ic('comprobantes')}</span><div class="fila__info"><strong>${numComp(v.num)}${nm ? ' · ' + esc(nm) : ''}</strong><small>${fechaCorta(v.fecha)} · ${esc(v.metodo)} · ${esc(v.usuario)}${v.envios && v.envios.length ? ' · enviado' : ''}</small></div><div class="fila__valor">${plata(v.total)}<small>${etqComp(v)}</small></div></button></li>`; }).join('') || '<li class="vacio">No hay comprobantes con ese filtro</li>'}</ul>
+      ${lista.length > compVista.limite ? `<button class="boton boton--claro boton--bloque" data-a="comp-mas" style="margin-top:12px">Ver más (${(lista.length - compVista.limite).toLocaleString('es-CO')} más)</button>` : ''}</section>`;
+  }
+
+  /* ---------- Configuración (solo la dueña) ---------- */
+  function vistaConfiguracion() {
+    const N = db.config.negocio; const I = db.config.impresora;
+    const muestra = db.ventas.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).find((v) => v.items.length >= 2) || db.ventas[db.ventas.length - 1];
+    const dibujo = { '58': '<span class="fmt__papel fmt__papel--58"></span>', '80': '<span class="fmt__papel fmt__papel--80"></span>', carta: '<span class="fmt__papel fmt__papel--carta"></span>' };
+    const ayuda = { '58': 'Las impresoras térmicas pequeñas y portátiles (Bluetooth)', '80': 'La impresora térmica más común en tiendas y cajas', carta: 'Cualquier impresora normal de casa u oficina' };
+    return `<div class="titulo"><div><h1>Configuración</h1><p>Solo la dueña puede cambiar esto</p></div></div>
+    <div class="config">
+      <div class="config__col">
+        <form id="form-negocio" class="caja">
+          <div class="caja__cab"><h2>Datos del negocio</h2></div>
+          <p class="nota-suave" style="margin:0 0 12px">Salen en el encabezado de cada comprobante.</p>
+          <div class="campo"><label for="cf-nombre">Nombre del negocio</label><input id="cf-nombre" required value="${esc(N.nombre)}"></div>
+          <div class="campos-2"><div class="campo"><label for="cf-nit">NIT o cédula</label><input id="cf-nit" value="${esc(N.nit)}"></div><div class="campo"><label for="cf-tel">Teléfono</label><input id="cf-tel" value="${esc(N.tel)}"></div></div>
+          <div class="campo"><label for="cf-dir">Dirección</label><input id="cf-dir" value="${esc(N.direccion)}"></div>
+          <div class="campo"><label for="cf-correo">Correo del negocio</label><input id="cf-correo" type="email" value="${esc(N.correo)}"><small>Los comprobantes por correo salen a nombre de este correo</small></div>
+          <div class="campo"><label for="cf-pie">Mensaje al final del comprobante</label><input id="cf-pie" value="${esc(N.pie)}" placeholder="Ej: ¡Gracias por su compra!"></div>
+          <button class="boton boton--naranja boton--bloque" type="submit">Guardar datos</button>
+        </form>
+        <section class="caja">
+          <div class="caja__cab"><h2>Impresora</h2></div>
+          <p class="nota-suave" style="margin:0 0 12px">Escoge el papel de tu impresora. Así sale el comprobante al imprimir.</p>
+          <div class="formatos">${Object.keys(FORMATOS).map((k) => `<button type="button" class="fmt ${I.formato === k ? 'activo' : ''}" data-a="cf-formato" data-f="${k}">${dibujo[k]}<span><strong>${FORMATOS[k]}</strong><small>${ayuda[k]}</small></span></button>`).join('')}</div>
+          <label class="interruptor"><input type="checkbox" id="cf-preguntar" ${I.preguntar ? 'checked' : ''}><span class="interruptor__bola"></span><span><strong>Preguntar al terminar cada venta</strong><small>Sale la opción de imprimir, enviar por correo o por WhatsApp</small></span></label>
+          <button class="boton boton--borde boton--bloque" data-a="cf-prueba" style="margin-top:12px">${ic('imprimir')} Imprimir comprobante de prueba</button>
+          <p class="nota-suave" style="margin:10px 0 0;font-size:.84rem">En el computador funciona con la impresora que tengas instalada. En el celular, con la app de la impresora térmica conectada por Bluetooth. Koru la deja configurada en la instalación.</p>
+        </section>
+        <section class="caja">
+          <div class="caja__cab"><h2>Usuarios</h2><span class="etq etq--azul">3 incluidos</span></div>
+          <ul class="lista">${db.config.usuarios.map((u) => `<li class="fila"><span class="avatar">${ic(u.rol === 'dueno' ? 'dueno' : 'empleado')}</span><div class="fila__info"><strong>${esc(u.nombre)}</strong><small>${u.rol === 'dueno' ? 'Administradora · ve y cambia todo' : 'Empleada · vende, caja, comprobantes y fiado'}</small></div></li>`).join('')}</ul>
+          <p class="nota-suave" style="margin:10px 0 0;font-size:.84rem">El sistema incluye 1 administrador y 2 empleados, cada uno con su propio usuario. Si necesitas más, se agregan aparte.</p>
+        </section>
+      </div>
+      <aside class="caja config__vista"><div class="caja__cab"><h2>Así se ve</h2><span class="etq etq--azul">${FORMATOS[I.formato]}</span></div><div class="comp-vista comp-vista--${I.formato}">${muestra ? ticket(muestra, I.formato) : ''}</div></aside>
     </div>`;
   }
 
@@ -722,13 +949,7 @@
   function toast(t, error) { const el = $('#toast'); el.textContent = t; el.style.background = error ? 'var(--rojo)' : 'var(--verde)'; el.classList.add('visible'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('visible'), 2600); }
   function confirmar(t) { try { return window.confirm(t); } catch (e) { return true; } }
 
-  function verVenta(id) {
-    const v = db.ventas.find((x) => x.id === id); if (!v) return;
-    abrirModal('Venta', `<p style="margin:0 0 10px;color:var(--suave)">${fechaCorta(v.fecha)} · registró ${esc(v.usuario)}</p>
-      <ul class="lista">${v.items.map((x) => `<li class="fila"><div class="fila__info"><strong>${x.cant} × ${esc(x.nombre)}</strong><small>${plata(x.precio)} c/u</small></div><div class="fila__valor">${plata(x.cant * x.precio)}</div></li>`).join('')}</ul>
-      <div class="total-linea"><span>${esc(v.metodo)}${v.cliente ? ' · ' + esc((cliente(v.cliente) || {}).nombre || '') : ''}</span><strong>${plata(v.total)}</strong></div>
-      ${esDueno() ? `<p style="margin:0;color:var(--verde);font-weight:700">Ganancia: ${plata(ganancia(v))}</p>` : ''}`);
-  }
+  function verVenta(id) { modalComprobante(id); }
   function modalCerrarCaja() {
     const R = resumenDia(hoyISO());
     abrirModal('Cerrar caja', `<form id="form-cerrar">
@@ -749,7 +970,7 @@
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a, id = b.dataset.id;
     switch (a) {
-      case 'entrar': sesion = { rol: b.dataset.rol, nombre: b.dataset.rol === 'dueno' ? 'Rosa' : 'Camila' }; try { localStorage.setItem(CLAVE + '-sesion', JSON.stringify(sesion)); } catch (er) {} cajaVista.pestana = 'hoy'; location.hash = 'inicio'; render(); break;
+      case 'entrar': sesion = { rol: b.dataset.rol, nombre: b.dataset.nombre }; try { localStorage.setItem(CLAVE + '-sesion', JSON.stringify(sesion)); } catch (er) {} cajaVista.pestana = 'hoy'; location.hash = 'inicio'; render(); break;
       case 'salir': e.preventDefault(); sesion = null; try { localStorage.removeItem(CLAVE + '-sesion'); } catch (er) {} carrito = []; render(); break;
       case 'reiniciar': if (confirmar('¿Volver a los datos de muestra del inicio?')) { db = semilla(); guardar(); carrito = []; render(); toast('Muestra reiniciada'); } break;
       case 'cat-venta': filtro.cat = b.dataset.cat; render(); break;
@@ -793,14 +1014,23 @@
       case 'csv-inventario': descargarCSV(`inventario-${hoyISO()}.csv`, [['Tipo', 'Nombre', 'Categoría', 'Código', 'Cantidad', 'Mínimo', 'Costo', 'Precio', 'Proveedor'], ...db.productos.map((p) => ['Producto', p.nombre, p.cat, p.codigo, sinStock(p) ? '' : p.stock, p.min, p.costo, p.precio, p.proveedor]), ...db.insumos.map((i) => ['Insumo', i.nombre, '', '', i.stock + ' ' + i.unidad, i.min, i.costo, '', ''])]); break;
       case 'csv-mes': { const m = cajaVista.mes; descargarCSV(`caja-${m}.csv`, [['Día', 'Base', 'Vendido', 'Efectivo', 'Apps y tarjeta', 'Fiado', 'Debía haber', 'Contó', 'Diferencia'], ...db.cajas.filter((c) => c.dia.startsWith(m)).sort((x, y) => x.dia.localeCompare(y.dia)).map((c) => { const R = resumenDia(c.dia); return [c.dia, c.base, R.vendido, R.por.Efectivo, R.por.Nequi + R.por.Daviplata + R.por.Transferencia + R.por.Tarjeta, R.por.Fiado, R.esperado, c.contado ?? '', c.contado != null ? c.contado - c.esperado : '']; })]); break; }
       case 'csv-anio': { const an = cajaVista.anio; descargarCSV(`caja-${an}.csv`, [['Mes', 'Días abiertos', 'Vendido', 'Ganancia'], ...MESES.map((nm, i) => { const m = `${an}-${String(i + 1).padStart(2, '0')}`; const ds = db.cajas.filter((c) => c.dia.startsWith(m)).map((c) => resumenDia(c.dia)); return [nm, ds.length, ds.reduce((x, y) => x + y.vendido, 0), ds.reduce((x, y) => x + y.ganancia, 0)]; })]); break; }
+      case 'comp-imprimir': { const v = ventaPorId(id); if (v) imprimir(v); break; }
+      case 'comp-correo': modalCorreo(id); break;
+      case 'comp-whatsapp': { const v = ventaPorId(id); if (v) enviarWhatsApp(v); break; }
+      case 'comp-cliente': modalDatosCliente(id); break;
+      case 'comp-per': compVista.per = b.dataset.p; compVista.limite = 40; render(); break;
+      case 'comp-pend': compVista.estado = compVista.estado === 'pendientes' ? 'todos' : 'pendientes'; compVista.limite = 40; render(); break;
+      case 'comp-mas': compVista.limite += 40; render(); break;
+      case 'cf-formato': db.config.impresora.formato = b.dataset.f; guardar(); render(); toast('Impresora: ' + FORMATOS[b.dataset.f]); break;
+      case 'cf-prueba': { const v = db.ventas.slice().sort((x, y) => y.fecha.localeCompare(x.fecha))[0]; if (v) imprimir(v); break; }
       case 'cerrar-modal': cerrarModal(); break;
     }
   });
 
   document.addEventListener('input', (e) => {
     const t = e.target;
-    if (t.id === 'buscar-venta' || t.id === 'buscar-prod') {
-      if (t.id === 'buscar-venta') filtro.texto = t.value; else filtroProd.texto = t.value;
+    if (t.id === 'buscar-venta' || t.id === 'buscar-prod' || t.id === 'buscar-comp') {
+      if (t.id === 'buscar-venta') filtro.texto = t.value; else if (t.id === 'buscar-comp') { compVista.texto = t.value; compVista.limite = 40; } else filtroProd.texto = t.value;
       render(); const n = document.getElementById(t.id); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
     }
     if (t.id === 'recibido') {
@@ -826,6 +1056,7 @@
     if (t.id === 'cli-venta') venta.cliente = t.value;
     if (t.id === 'sel-mes') { cajaVista.mes = t.value; render(); }
     if (t.id === 'sel-anio') { cajaVista.anio = t.value; render(); }
+    if (t.id === 'cf-preguntar') { db.config.impresora.preguntar = t.checked; guardar(); toast(t.checked ? 'Se preguntará al terminar cada venta' : 'Ya no se preguntará al vender'); }
     if (t.id === 'f-foto' && t.files && t.files[0]) {
       try { fotoNueva = await reducirFoto(t.files[0]); $('#foto-vista').innerHTML = `<span class="avatar avatar--grande avatar--foto"><img src="${fotoNueva}" alt=""></span>`; } catch (er) { toast('No se pudo leer esa foto', true); }
     }
@@ -884,6 +1115,21 @@
       i.stock = ent ? i.stock + cant : Math.max(0, i.stock - cant);
       db.movimientos.push({ id: uid(), fecha: new Date().toISOString(), tipo: ent ? 'entrada' : 'salida', insumo: true, pid: i.id, nombre: i.nombre, cant: ent ? cant : -cant, nota: $('#mi-nota').value.trim(), usuario: sesion.nombre });
       guardar(); cerrarModal(); render(); toast(`${ent ? 'Se sumaron' : 'Se restaron'} ${cant} ${i.unidad} · ${i.nombre}`);
+    }
+    if (f.id === 'form-negocio') {
+      Object.assign(db.config.negocio, { nombre: $('#cf-nombre').value.trim() || db.config.negocio.nombre, nit: $('#cf-nit').value.trim(), tel: $('#cf-tel').value.trim(), direccion: $('#cf-dir').value.trim(), correo: $('#cf-correo').value.trim(), pie: $('#cf-pie').value.trim() });
+      guardar(); render(); toast('Datos del negocio guardados');
+    }
+    if (f.id === 'form-comprador' || f.id === 'form-correo') {
+      const v = ventaPorId(f.dataset.id); if (!v) return;
+      const g = (sel) => { const el = $(sel); return el ? el.value.trim() : ''; };
+      const c = { ...(v.comprador || {}), nombre: g('#cp-nombre') || (v.comprador || {}).nombre || '', doc: g('#cp-doc'), tel: g('#cp-tel'), correo: g('#cp-correo') };
+      if (c.nombre || c.doc || c.correo || c.tel) v.comprador = c;
+      if (f.id === 'form-correo') {
+        if (!c.correo) return toast('Escribe el correo del cliente', true);
+        (v.envios = v.envios || []).push({ correo: c.correo, fecha: new Date().toISOString() });
+        guardar(); render(); modalCorreoEnviado(v, c.correo); toast('Comprobante enviado a ' + c.correo);
+      } else { guardar(); render(); modalComprobante(v.id); toast('Datos del cliente guardados'); }
     }
     if (f.id === 'form-abono') {
       const monto = num($('#a-monto').value); if (!monto) return;
